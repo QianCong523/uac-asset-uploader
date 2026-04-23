@@ -2,6 +2,7 @@ const TAB_JOBS = new Map();
 
 const DEFAULT_SETTINGS = {
   intervalMs: 600,
+  inputWaitSeconds: 1.3,
   selectors: {
     videoSection:
       "section.video-section material-expansionpanel > div.panel.open, section.video-section material-expansionpanel > div.panel, section.video-section",
@@ -65,7 +66,8 @@ async function handleStartBatch(message) {
     autoSave: Boolean(message.autoSave),
     logs: [],
     startedAt: Date.now(),
-    intervalMs: Math.max(100, Number(settings.intervalMs) || DEFAULT_SETTINGS.intervalMs),
+    intervalMs: resolveIntervalMs(settings.intervalMs),
+    inputWaitMs: resolveInputWaitMs(settings),
     selectors: settings.selectors
   };
   TAB_JOBS.set(tabId, job);
@@ -115,6 +117,7 @@ async function runNext(tabId) {
       type: "PROCESS_LINK",
       link,
       openPicker: job.currentIndex === 0,
+      inputWaitMs: job.inputWaitMs,
       selectors: job.selectors
     });
 
@@ -245,6 +248,29 @@ async function getSettings() {
       ...(data.settings.selectors || {})
     }
   };
+}
+
+function resolveIntervalMs(intervalMs) {
+  const parsed = Number(intervalMs);
+  if (!Number.isFinite(parsed)) {
+    return DEFAULT_SETTINGS.intervalMs;
+  }
+  return Math.max(100, parsed);
+}
+
+function resolveInputWaitMs(inputWaitMs) {
+  const seconds = Number(inputWaitMs?.inputWaitSeconds);
+  if (Number.isFinite(seconds)) {
+    return Math.max(0, seconds * 1000);
+  }
+
+  // Backward compatibility for older stored settings in milliseconds.
+  const legacyMs = Number(inputWaitMs?.inputWaitMs);
+  if (Number.isFinite(legacyMs)) {
+    return Math.max(0, legacyMs);
+  }
+
+  return DEFAULT_SETTINGS.inputWaitSeconds * 1000;
 }
 
 function normalizeLinks(rawLinks) {

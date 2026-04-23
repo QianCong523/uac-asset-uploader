@@ -1,4 +1,5 @@
 const intervalEl = document.getElementById("intervalMs");
+const inputWaitEl = document.getElementById("inputWaitSeconds");
 const videoSectionEl = document.getElementById("videoSection");
 const addAssetButtonEl = document.getElementById("addAssetButton");
 const youtubeTabEl = document.getElementById("youtubeTab");
@@ -10,6 +11,7 @@ const msgEl = document.getElementById("msg");
 
 const DEFAULT_SETTINGS = {
   intervalMs: 600,
+  inputWaitSeconds: 1.3,
   selectors: {
     videoSection:
       "section.video-section material-expansionpanel > div.panel.open, section.video-section material-expansionpanel > div.panel, section.video-section",
@@ -35,6 +37,7 @@ async function init() {
   const settings = mergeSettings(data.settings || {});
 
   intervalEl.value = settings.intervalMs;
+  inputWaitEl.value = settings.inputWaitSeconds;
   videoSectionEl.value = settings.selectors.videoSection;
   addAssetButtonEl.value = settings.selectors.addAssetButton;
   youtubeTabEl.value = settings.selectors.youtubeTab;
@@ -47,10 +50,14 @@ async function init() {
 
 async function onSave() {
   const intervalMs = Number(intervalEl.value || DEFAULT_SETTINGS.intervalMs);
+  const inputWaitSeconds = Number(inputWaitEl.value || DEFAULT_SETTINGS.inputWaitSeconds);
   const settings = {
     intervalMs: Number.isFinite(intervalMs)
       ? Math.min(5000, Math.max(100, intervalMs))
       : DEFAULT_SETTINGS.intervalMs,
+    inputWaitSeconds: Number.isFinite(inputWaitSeconds)
+      ? Math.min(10, Math.max(0, inputWaitSeconds))
+      : DEFAULT_SETTINGS.inputWaitSeconds,
     selectors: {
       videoSection: videoSectionEl.value.trim(),
       addAssetButton: addAssetButtonEl.value.trim(),
@@ -66,9 +73,18 @@ async function onSave() {
 }
 
 function mergeSettings(userSettings) {
+  let inputWaitSeconds = Number(userSettings.inputWaitSeconds);
+  if (!Number.isFinite(inputWaitSeconds)) {
+    const legacyMs = Number(userSettings.inputWaitMs);
+    inputWaitSeconds = Number.isFinite(legacyMs)
+      ? Math.max(0, legacyMs / 1000)
+      : DEFAULT_SETTINGS.inputWaitSeconds;
+  }
+
   return {
     ...DEFAULT_SETTINGS,
     ...userSettings,
+    inputWaitSeconds,
     selectors: {
       ...DEFAULT_SETTINGS.selectors,
       ...(userSettings.selectors || {})

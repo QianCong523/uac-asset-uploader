@@ -7,7 +7,12 @@ if (!window.__ytBatchUploaderListenerBound) {
     }
 
     if (message?.type === "PROCESS_LINK") {
-      processLink(message.link, message.selectors, Boolean(message.openPicker))
+      processLink(
+        message.link,
+        message.selectors,
+        Boolean(message.openPicker),
+        message.inputWaitMs
+      )
         .then((result) => sendResponse(result))
         .catch((error) => sendResponse({ ok: false, error: error.message }));
       return true;
@@ -22,7 +27,7 @@ if (!window.__ytBatchUploaderListenerBound) {
   });
 }
 
-async function processLink(link, selectors, openPicker) {
+async function processLink(link, selectors, openPicker, inputWaitMs) {
   let videoRoot = null;
   if (selectors.videoSection) {
     videoRoot = await waitElement(selectors.videoSection, 5000);
@@ -58,7 +63,7 @@ async function processLink(link, selectors, openPicker) {
   if (!inputOk) {
     return { ok: false, error: "命中了输入容器，但未找到可编辑 input 节点" };
   }
-  await sleep(1300);
+  await sleep(resolveInputWaitMs(inputWaitMs));
 
   const picked = await pickSearchResult(selectors.searchResultItem, inputTarget, link);
   if (!picked) {
@@ -67,6 +72,14 @@ async function processLink(link, selectors, openPicker) {
   await sleep(150);
 
   return { ok: true };
+}
+
+function resolveInputWaitMs(inputWaitMs) {
+  const parsed = Number(inputWaitMs);
+  if (!Number.isFinite(parsed)) {
+    return 1300;
+  }
+  return Math.max(0, parsed);
 }
 
 function shouldHandleMessageInThisFrame(message) {

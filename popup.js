@@ -3,6 +3,7 @@ const startBtn = document.getElementById("startBtn");
 const stopBtn = document.getElementById("stopBtn");
 const clearBtn = document.getElementById("clearBtn");
 const autoSaveToggleEl = document.getElementById("autoSaveToggle");
+const inputWaitEl = document.getElementById("inputWaitSeconds");
 const statusEl = document.getElementById("status");
 const statusDotEl = document.getElementById("statusDot");
 const progressBadgeEl = document.getElementById("progressBadge");
@@ -10,6 +11,10 @@ const logsEl = document.getElementById("logs");
 
 let activeTabId = null;
 let statusTimer = null;
+
+const DEFAULT_SETTINGS = {
+  inputWaitSeconds: 1.3
+};
 
 init().catch((error) => {
   setPanelState("error");
@@ -22,16 +27,21 @@ async function init() {
     throw new Error("找不到活动标签页");
   }
 
-  const data = await chrome.storage.local.get(["lastLinks", "autoSaveEnabled"]);
-  if (data.lastLinks) {
-    linksEl.value = data.lastLinks;
+  const [localData, syncData] = await Promise.all([
+    chrome.storage.local.get(["lastLinks", "autoSaveEnabled"]),
+    chrome.storage.sync.get(["settings"])
+  ]);
+  if (localData.lastLinks) {
+    linksEl.value = localData.lastLinks;
   }
-  autoSaveToggleEl.checked = Boolean(data.autoSaveEnabled);
+  autoSaveToggleEl.checked = Boolean(localData.autoSaveEnabled);
+  inputWaitEl.value = readInputWaitSeconds(syncData.settings);
 
   startBtn.addEventListener("click", onStart);
   stopBtn.addEventListener("click", onStop);
   clearBtn.addEventListener("click", onClear);
   autoSaveToggleEl.addEventListener("change", onAutoSaveToggleChange);
+  inputWaitEl.addEventListener("change", onInputWaitChange);
 
   chrome.tabs.onActivated.addListener(() => {
     refreshStatus(true).catch(() => {});
@@ -123,6 +133,23 @@ async function onAutoSaveToggleChange() {
   });
 }
 
+async function onInputWaitChange() {
+  const settings = await getMergedSettings();
+  const value = Number(inputWaitEl.value);
+  const inputWaitSeconds = Number.isFinite(value)
+    ? Math.min(10, Math.max(0, value))
+    : settings.inputWaitSeconds;
+
+  inputWaitEl.value = String(inputWaitSeconds);
+  await chrome.storage.sync.set({
+    settings: {
+      ...settings,
+      inputWaitSeconds
+    }
+  });
+  setStatus(`输入后等待 ${inputWaitSeconds} 秒`);
+}
+
 async function refreshStatus(silent = false) {
   const tab = await syncActiveTab(silent);
   if (!tab?.id) {
@@ -189,4 +216,27 @@ function setPanelState(state) {
   if (statusDotEl) {
     statusDotEl.dataset.state = state;
   }
+}
+
+async function getMergedSettings() {
+  const data = await chrome.storage.sync.get(["settings"]);
+  const settings = data.settings || {};
+  return {
+    ...settings,
+    inputWaitSeconds: readInputWaitSeconds(settings)
+  };
+}
+
+function readInputWaitSeconds(settings) {
+  const seconds = Number(settings?.inputWaitSeconds);
+  if (Number.isFinite(seconds)) {
+    return seconds;
+  }
+
+  const legacyMs = Number(settings?.inputWaitMs);
+  if (Number.isFinite(legacyMs)) {
+    return Math.max(0, legacyMs / 1000);
+  }
+
+  return DEFAULT_SETTINGS.inputWaitSeconds;
 }
