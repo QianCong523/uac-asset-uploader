@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>YouTube Batch Uploader</title>
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body>
+    <main class="panel">
+      <header class="hero">
+        <div class="brand-line">
+          <img src="assets/logo-icon.svg" alt="Ads Video Batch" class="brand-mark" />
+          <div>
+            <h1>Ads Video Batch</h1>
+            <p class="sub">YouTube 素材批量选择</p>
+          </div>
+        </div>
+        <p class="hint">循环输入并选中视频，全部完成后统一保存。</p>
+        <div class="switch-row">
+          <label for="autoSaveToggle">自动保存</label>
+          <input id="autoSaveToggle" type="checkbox" />
+        </div>
+        <div class="status-row">
+          <span id="statusDot" class="status-dot"></span>
+          <p id="status" class="status">状态：空闲</p>
+          <span id="progressBadge" class="progress-badge">0/0</span>
+        </div>
+      </header>
+
+      <section class="card">
+        <div class="card-head">
+          <h2>链接队列</h2>
+          <div class="card-tools">
+            <span class="tag">每行 1 条</span>
+            <button id="clearBtn" class="clear-btn" type="button">清空</button>
+          </div>
+        </div>
+        <label for="links">YouTube 链接</label>
+        <textarea
+          id="links"
+          placeholder="https://youtu.be/xxx&#10;https://www.youtube.com/watch?v=xxx"
+        ></textarea>
+      </section>
+
+      <section class="actions">
+        <button id="startBtn" class="primary">开始</button>
+        <button id="stopBtn">停止</button>
+      </section>
+
+      <section class="card">
+        <div class="card-head">
+          <h2>运行日志</h2>
+          <span class="tag">最近 12 条</span>
+        </div>
+        <pre id="logs"></pre>
+      </section>
+    </main>
+    <script src="popup.js" type="module"></script>
+  </body>
+</html>

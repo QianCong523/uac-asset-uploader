@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Batch Uploader 设置</title>
+    <link rel="stylesheet" href="options.css" />
+  </head>
+  <body>
+    <main class="container">
+      <h1>Google Ads 批量上传设置</h1>
+      <p class="hint">Google Ads 页面结构可能变动，必要时请修改 CSS 选择器。</p>
+
+      <label for="intervalMs">每条上传间隔（毫秒，建议 200-800）</label>
+      <input id="intervalMs" type="number" min="100" step="100" />
+
+      <label for="videoSection">视频区域容器选择器</label>
+      <textarea id="videoSection"></textarea>
+
+      <label for="addAssetButton">“媒体操作（如修改媒体）”按钮选择器</label>
+      <textarea id="addAssetButton"></textarea>
+
+      <label for="youtubeTab">“搜索 YouTube”标签选择器</label>
+      <textarea id="youtubeTab"></textarea>
+
+      <label for="youtubeInput">YouTube 链接输入框选择器</label>
+      <textarea id="youtubeInput"></textarea>
+
+      <label for="searchResultItem">YouTube 搜索结果项选择器</label>
+      <textarea id="searchResultItem"></textarea>
+
+      <label for="saveButton">保存按钮选择器</label>
+      <textarea id="saveButton"></textarea>
+
+      <div class="actions">
+        <button id="saveBtn" class="primary">保存设置</button>
+      </div>
+      <p id="msg"></p>
+    </main>
+    <script src="options.js" type="module"></script>
+  </body>
+</html>

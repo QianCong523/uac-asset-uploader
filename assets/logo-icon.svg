@@ -1,0 +1,36 @@
+<svg width="256" height="256" viewBox="0 0 256 256" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Ads Video Batch logo icon">
+  <defs>
+    <linearGradient id="bg" x1="24" y1="20" x2="220" y2="232" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#2D7BFF"/>
+      <stop offset="1" stop-color="#0E3EA8"/>
+    </linearGradient>
+    <linearGradient id="shine" x1="52" y1="40" x2="176" y2="148" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.44"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
+    </linearGradient>
+    <filter id="soft" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="4"/>
+    </filter>
+  </defs>
+
+  <rect x="20" y="20" width="216" height="216" rx="52" fill="url(#bg)"/>
+  <rect x="28" y="28" width="200" height="200" rx="44" fill="url(#shine)"/>
+
+  <circle cx="192" cy="66" r="18" fill="#8CE7CD"/>
+  <path d="M190 54L196 66L184 66Z" fill="#0E3EA8"/>
+  <rect x="188" y="66" width="8" height="16" rx="4" fill="#0E3EA8"/>
+
+  <g transform="translate(42 72)">
+    <rect x="0" y="0" width="126" height="112" rx="24" fill="#F5FAFF"/>
+    <path d="M42 30L88 56L42 82Z" fill="#1E61DB"/>
+  </g>
+
+  <g transform="translate(158 108)">
+    <rect x="0" y="0" width="56" height="14" rx="7" fill="#CBE1FF"/>
+    <rect x="0" y="22" width="56" height="14" rx="7" fill="#9CC4FF"/>
+    <rect x="0" y="44" width="56" height="14" rx="7" fill="#74A8FF"/>
+  </g>
+
+  <circle cx="56" cy="208" r="18" fill="#0B2D73" opacity="0.35" filter="url(#soft)"/>
+  <text x="56" y="214" fill="#FFFFFF" font-size="18" font-family="Avenir Next, Trebuchet MS, sans-serif" font-weight="700">AI</text>
+</svg>
